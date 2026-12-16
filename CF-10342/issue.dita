@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="concept_y4x_vpp_4lc">
+    <title>issue</title>
+    <shortdesc></shortdesc>
+    <conbody>
+        <p><i>Problem</i></p>
+        <p>When a task is downloaded with history (/history/), each symlink in the project
+            repository is replaced by the contents of the file it points to on the documents-storage
+            host. The link itself is not stored. Anyone who can commit to a project's repository,
+            such as a project owner, can read files that the service user can read on that host:</p>
+        <ol id="ol_gtr_wpp_4lc">
+            <li>Commit a symlink to an absolute path in the project repository, for example leak ->
+                /etc/os-release.</li>
+            <li>Create a review task on that project.</li>
+            <li>Download the task with history.</li>
+        </ol>
+        <ul id="ul_itr_wpp_4lc">
+            <li><b>Expected:</b> the ZIP contains leak as a symlink holding the link text, or leaves
+                it out.</li>
+            <li><b>Actual:</b> the ZIP contains leak with the contents of the server's
+                /etc/os-release.</li>
+        </ul>
+        <p>A related failure: a symlink whose target doesn't exist on the server (for example broken
+            -> /nonexistent) makes the whole download fail with FileNotFoundException.</p>
+        <p>See <xref
+                href="https://jira.sync.ro/secure/attachment/83311/83311_SymlinkHistoryArchiveProbeTest.java"
+                format="html" scope="external">SymlinkHistoryArchiveProbeTest.java<sup><image
+                        href="https://jira.sync.ro/images/icons/link_attachment_7.gif" height="7"
+                        width="7" scope="external" id="image_mtr_wpp_4lc"/></sup></xref></p>
+        <p><i>Cause</i></p>
+        <p>GitRepository.gitExportBranchRepositoryArchive checks out the task branch into a
+            temporary clone. JGit's checkout creates real symlinks. ArchiveZipUtil then walks the
+            clone with File.listFiles and reads each entry with new FileInputStream, which follows
+            the link.</p>
+        <p><i>Scope</i></p>
+        <p>The bug is on master and was not introduced by <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref>. It was found during the <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref> code review and reproduced with a unit test on
+            TaskFilesStorage.getTaskArchiveWithHistory, not through the UI. The other callers of
+            ArchiveZipUtil may have the same problem and still need to be checked.</p>
+        <p><i>Fix</i></p>
+        <ul id="ul_rtr_wpp_4lc">
+            <li>When zipping the working tree, never follow symlinks: either store each one as a
+                symlink entry with its link text (as git archive does) or leave it out.</li>
+            <li>A link whose target is missing must not break the download.</li>
+            <li>Add regression tests for a link to an absolute path outside the clone and for a link
+                with a missing target.</li>
+            <li>Check the other ArchiveZipUtil callers.</li>
+        </ul>
+    </conbody>
+</concept>
