@@ -91,4 +91,12 @@
             <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
         </publication>
     </deliverable>
+    <deliverable id="d-pdf_CF10342" name="pdf CF10342">
+        <context idref="ExiiwYzoHwdsqjd"/>
+        <output href="pdf-output"/>
+        <publication idref="pdf">
+            <param href="templates/gigi_Blank" name="pdf.publishing.template"/>
+            <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
+        </publication>
+    </deliverable>
 </project>
