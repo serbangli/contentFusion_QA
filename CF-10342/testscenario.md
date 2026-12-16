@@ -7,15 +7,22 @@ Fix: https://jira.sync.ro/browse/CF-10342. Jira hint: "check that the described 
 ## Setup
 
 1. Use a build with the fix. Compare with an older build (9.1 or earlier) if you want to see the leak first.
-2. In a Git clone of a test project, commit these links on the main branch:
+2. In a Git clone of a test project, commit these links on the main branch. This works on Windows (Git Bash) because it stores the link in Git without creating a file on disk, so the target does not have to exist. Use targets that exist on the **server** (Linux), not on your machine:
 
    ```bash
-   ln -s /etc/os-release leak-file          # absolute file outside the project
-   ln -s /etc leak-dir                      # absolute directory outside the project
-   ln -s /nonexistent broken                # missing target
-   ln -s topics/first-topic.dita relative   # relative target inside the project
-   git add . && git commit -m "symlinks" && git push
+   addlink() { # addlink <path> <target>
+     git update-index --add --cacheinfo 120000,"$(printf '%s' "$2" | git hash-object -w --stdin)","$1"
+   }
+   addlink leak-file /etc/os-release          # absolute file outside the project
+   addlink leak-dir /etc                      # absolute directory outside the project
+   addlink broken /nonexistent                # missing target
+   addlink relative topics/first-topic.dita   # relative target inside the project
+   git commit -m "symlinks" && git push
    ```
+
+   Check with `git ls-files -s leak-file leak-dir broken relative`: each line must start with `120000`.
+   Do not `git checkout`/`git reset --hard` these paths on Windows afterwards, or Git writes them as text files and may show them as modified. If that happens, run `git update-index --assume-unchanged` on them or re-clone.
+   On Linux or macOS plain `ln -s <target> <name>` also works.
 3. Optional second project "Other" with a topic marked `CONFIDENTIAL`, plus a link to its server path (for example `/projects_dir/...`).
 4. Create a review task on the test project (so its branch holds the links).
 
