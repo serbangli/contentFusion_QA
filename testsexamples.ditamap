@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map>
+    <title>TestsExamples</title>
+    <topicref href="add-submodule-in-repository.dita"/>
+    <topicref href="CF-9862/garden.ditamap" format="ditamap"/>
+    <topicref href="CF-9506/garden.ditamap" format="ditamap"/>
+    <topicref href="CF-4007/index.ditamap" format="ditamap"/>
+</map>

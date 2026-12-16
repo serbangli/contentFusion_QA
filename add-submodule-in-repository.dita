@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="task_kty_tjp_4lc">
+    <title>Add Submodule in repository</title>
+    <shortdesc></shortdesc>
+    <taskbody>
+        <context>
+            <p></p>
+        </context>
+        <steps>
+            <step>
+                <cmd> git clone https://github.com/serbangli/contentFusion_QA.git</cmd>
+                <info>clone a repository</info>
+            </step>
+            <step>
+                <cmd>cd contentFusion_QA/</cmd>
+                <info>go into</info>
+            </step>
+            <step>
+                <cmd> git submodule add https://github.com/serbangli/testCF.git CF-4007</cmd>
+                <info>add submodule that target the testCF in folder CF-4007</info>
+            </step>
+            <step>
+                <cmd> git add .gitmodules CF-4007</cmd>
+                <info>add folder CF-4007 to ".gitmodules" </info>
+            </step>
+            <step>
+                <cmd> git commit -m "Add the submodule test"</cmd>
+                <info>commit local adition</info>
+            </step>
+            <step>
+                <cmd> git push</cmd>
+                <info>push the commit to repository</info>
+            </step>
+            <step>
+                <cmd/>
+            </step>
+        </steps>
+    </taskbody>
+</task>
