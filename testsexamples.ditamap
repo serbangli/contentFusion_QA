@@ -2,6 +2,7 @@
 <!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
 <map>
     <title>TestsExamples</title>
+    <topicref href="CF-10342/map-fara-symlink.ditamap" format="ditamap"/>
     <topicref href="CF-10342/cf-10342-vulnerability.ditamap" format="ditamap"/>
     <topicref href="add-submodule-in-repository.dita"/>
     <topicref href="CF-9862/garden.ditamap" format="ditamap"/>

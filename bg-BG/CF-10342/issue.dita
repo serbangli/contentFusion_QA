@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="concept_y4x_vpp_4lc" xml:lang="bg-BG">
+    <title>проблем</title>
+    <shortdesc></shortdesc>
+    <conbody>
+        <p><i>Проблем</i></p>
+        <p>Когато задача се изтегля с история (/history/), всяка символна връзка (symlink) в
+            хранилището на проекта се заменя със съдържанието на файла, към който сочи, на хоста за
+            съхранение на документи. Самата връзка не се съхранява. Всеки, който може да прави
+            commit в хранилището на даден проект, например собственикът на проекта, може да чете
+            файловете, които потребителят на услугата може да чете на този хост:</p>
+        <ol id="ol_gtr_wpp_4lc">
+            <li>Направете commit на символна връзка към абсолютен път в хранилището на проекта,
+                например leak -> /etc/os-release.</li>
+            <li>Създайте задача за преглед в този проект.</li>
+            <li>Изтеглете задачата с история.</li>
+        </ol>
+        <ul id="ul_itr_wpp_4lc">
+            <li><b>Очаквано:</b> ZIP файлът съдържа leak като символна връзка, съдържаща текста на
+                връзката, или го пропуска.</li>
+            <li><b>Действително:</b> ZIP файлът съдържа leak със съдържанието на
+                /etc/os-release от сървъра.</li>
+        </ul>
+        <p>Свързан отказ: символна връзка, чиято цел не съществува на сървъра (например broken
+            -> /nonexistent), води до неуспех на цялото изтегляне с FileNotFoundException.</p>
+        <p>Вижте <xref
+                href="https://jira.sync.ro/secure/attachment/83311/83311_SymlinkHistoryArchiveProbeTest.java"
+                format="html" scope="external">SymlinkHistoryArchiveProbeTest.java<sup><image
+                        href="https://jira.sync.ro/images/icons/link_attachment_7.gif" height="7"
+                        width="7" scope="external" id="image_mtr_wpp_4lc"/></sup></xref></p>
+        <p><i>Причина</i></p>
+        <p>GitRepository.gitExportBranchRepositoryArchive извършва checkout на клона на задачата във
+            временен клон (clone). Checkout в JGit създава истински символни връзки. След това
+            ArchiveZipUtil обхожда клона с File.listFiles и чете всеки елемент с new
+            FileInputStream, който следва връзката.</p>
+        <p><i>Обхват</i></p>
+        <p>Грешката е в master и не е въведена от <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref>. Открита е по време на прегледа на кода на <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref> и е възпроизведена с модулен тест върху
+            TaskFilesStorage.getTaskArchiveWithHistory, а не през потребителския интерфейс. Другите
+            извиквания на ArchiveZipUtil може да имат същия проблем и все още трябва да бъдат
+            проверени.</p>
+        <p><i>Корекция</i></p>
+        <ul id="ul_rtr_wpp_4lc">
+            <li>При архивиране на работното дърво никога не следвайте символни връзки: или
+                съхранявайте всяка от тях като запис на символна връзка с текста на връзката (както
+                прави git archive), или я пропускайте.</li>
+            <li>Връзка с липсваща цел не трябва да прекъсва изтеглянето.</li>
+            <li>Добавете регресионни тестове за връзка към абсолютен път извън клона и за връзка с
+                липсваща цел.</li>
+            <li>Проверете останалите извиквания на ArchiveZipUtil.</li>
+        </ul>
+    </conbody>
+</concept>
