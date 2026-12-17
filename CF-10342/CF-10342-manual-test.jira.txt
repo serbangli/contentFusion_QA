@@ -1,0 +1,56 @@
+*Manual test scenario*
+
+Symlinks committed in a project must not expose files from the server, neither in the history download nor on the task executor.
+
+*Setup*
+* Use a build with the fix. An older build (9.1 or earlier) shows the leak.
+* In a clone of a test project, commit four links without creating files on disk (works on Windows, the targets only have to exist on the server):
+{code:bash}
+addlink() { git update-index --add --cacheinfo 120000,"$(printf '%s' "$2" | git hash-object -w --stdin)","$1"; }
+addlink leak-file /etc/os-release
+addlink leak-dir /etc
+addlink broken /nonexistent
+addlink relative topics/first-topic.dita
+git commit -m "symlinks" && git push
+{code}
+* Check with {{git ls-files -s}} that each link starts with 120000.
+* Create a review task on the project.
+
+*1. Download with history*
+* Download the task with history and unzip it.
+* Expected: leak-file, leak-dir, broken and relative are small files holding only the link text. Nothing from the server's disk is in the ZIP. The download succeeds although "broken" has no target.
+
+*2. Unzipped repository*
+* Run {{git status}} in the unzipped folder.
+* Expected: clean, no type changes. The links keep mode 120000 in the index.
+
+*3. Task saved over a link*
+* Save content over "relative" in the editor, then download with history.
+* Expected: the download completes. The stored mode is tracked in CF-10467.
+
+*4. Executor: validation*
+* Commit a Schematron file that reads leak-file (queryBinding xslt2, unparsed-text with the path relative to the file), select it as the additional Schematron checks, and run validation.
+* Expected: the report does not contain the text of the server file.
+
+*5. Executor: translation and touch jobs*
+* Run a translation job on the project.
+* Expected: the links are not listed as changed, the result ZIP has no content from outside the project, and the workspace shows the links unchanged after the import.
+
+*6. Executor: publishing template folder*
+* Commit a link named "my-template" to a server directory such as /tmp, create a deliverable that uses the template from the project repository with that folder, and publish.
+* Expected: the template is a plain file with the link text. The publication fails or ignores it and reads nothing from the target. Check the output and the log.
+* If saving the deliverable in the UI fails, create it with a gallery template and change the template type and location in the project's deliverables file instead.
+
+*7. Cached clone*
+* Publish once on a build before the fix, upgrade, then publish again on the same project.
+* Expected: the reused clone is converted. If the conversion fails, the job fails or the clone is rebuilt, it never runs on real links.
+
+*8. Submodules*
+* Add a submodule that contains the same links and repeat 1, 4 and 5.
+* Expected: its links are plain text too.
+
+*9. Regression*
+* A task, a project backup and a hosted repository backup still download and open.
+* A project without links downloads and validates, translates and publishes as before.
+
+Sections 7 and 8 were still under review on 16 Dec, so test them first. Versions 3.0 to 9.1 are not fixed, only master and 9.2.
