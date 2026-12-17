@@ -1,0 +1,56 @@
+*Scenariu de test manual*
+
+Symlink-urile din commit-urile unui proiect nu trebuie sa expuna fisiere de pe server, nici in descarcarea cu istoric, nici pe task executor.
+
+*Pregatire*
+* Foloseste un build cu fix-ul. Un build mai vechi (9.1 sau anterior) arata problema.
+* Intr-un clone al unui proiect de test, fa commit la patru link-uri fara sa creezi fisiere pe disc (merge pe Windows, tintele trebuie sa existe doar pe server):
+{code:bash}
+addlink() { git update-index --add --cacheinfo 120000,"$(printf '%s' "$2" | git hash-object -w --stdin)","$1"; }
+addlink leak-file /etc/os-release
+addlink leak-dir /etc
+addlink broken /nonexistent
+addlink relative topics/first-topic.dita
+git commit -m "symlinks" && git push
+{code}
+* Verifica cu {{git ls-files -s}} ca fiecare link incepe cu 120000.
+* Creeaza un review task pe proiect.
+
+*1. Descarcare cu istoric*
+* Descarca task-ul cu istoric si dezarhiveaza-l.
+* Rezultat asteptat: leak-file, leak-dir, broken si relative sunt fisiere mici care contin doar textul link-ului. Nimic de pe discul serverului nu e in ZIP. Descarcarea reuseste desi "broken" nu are tinta.
+
+*2. Repository-ul dezarhivat*
+* Ruleaza {{git status}} in folderul dezarhivat.
+* Rezultat asteptat: curat, fara type change. Link-urile pastreaza modul 120000 in index.
+
+*3. Task salvat peste un link*
+* Salveaza continut peste "relative" in editor, apoi descarca cu istoric.
+* Rezultat asteptat: descarcarea se termina. Modul stocat e urmarit in CF-10467.
+
+*4. Executor: validare*
+* Fa commit la un fisier Schematron care citeste leak-file (queryBinding xslt2, unparsed-text cu calea relativa la fisier), selecteaza-l ca additional Schematron checks si ruleaza validarea.
+* Rezultat asteptat: raportul nu contine textul fisierului de pe server.
+
+*5. Executor: translation si touch jobs*
+* Ruleaza un translation job pe proiect.
+* Rezultat asteptat: link-urile nu apar ca modificate, ZIP-ul rezultat nu are continut din afara proiectului, iar workspace-ul arata link-urile nemodificate dupa import.
+
+*6. Executor: folderul template de publicare*
+* Fa commit la un link numit "my-template" catre un director de pe server, de exemplu /tmp, creeaza un deliverable care foloseste template-ul din repository-ul proiectului cu acel folder si publica.
+* Rezultat asteptat: template-ul e un fisier simplu cu textul link-ului. Publicarea esueaza sau il ignora si nu citeste nimic din tinta. Verifica output-ul si log-ul.
+* Daca salvarea deliverable-ului din UI esueaza, creeaza-l cu un template din galerie si schimba tipul si locatia template-ului in fisierul de deliverables al proiectului.
+
+*7. Clone din cache*
+* Publica o data pe un build dinainte de fix, fa upgrade, apoi publica din nou pe acelasi proiect.
+* Rezultat asteptat: clone-ul refolosit e convertit. Daca conversia esueaza, job-ul esueaza sau clone-ul e refacut, nu ruleaza niciodata pe link-uri reale.
+
+*8. Submodule*
+* Adauga un submodule care contine aceleasi link-uri si repeta 1, 4 si 5.
+* Rezultat asteptat: link-urile din submodule sunt tot text simplu.
+
+*9. Regresie*
+* Un task, un backup de proiect si un backup de hosted repository se descarca si se deschid ca inainte.
+* Un proiect fara link-uri se descarca, se valideaza, se traduce si se publica ca inainte.
+
+Sectiunile 7 si 8 erau inca in review pe 16 Dec, deci testeaza-le primele. Versiunile 3.0 pana la 9.1 nu sunt reparate, doar master si 9.2.
