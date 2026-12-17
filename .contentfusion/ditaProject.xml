@@ -7,7 +7,7 @@
         <input href="../CF-10342/cf-10342-vulnerability.ditamap"/>
     </context>
     <context id="IPqqVhHAQKgdDDO" name="Main">
-        <input href="../testsexamples.ditamap"/>
+        <input href="../teste.ditamap"/>
     </context>
     <context id="NrvYfNkxcDVynQt" name="CF-9862">
         <input href="../CF-9862/garden.ditamap"/>
