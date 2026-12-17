@@ -139,4 +139,12 @@
             <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
         </publication>
     </deliverable>
+    <deliverable id="d-custom" name="custom">
+        <context idref="vlWpkvYUxFokKWS"/>
+        <output href="webhelp-output"/>
+        <publication idref="webhelp">
+            <param href="../my-template" name="webhelp.publishing.template"/>
+            <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
+        </publication>
+    </deliverable>
 </project>
