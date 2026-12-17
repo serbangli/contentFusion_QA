@@ -2,6 +2,7 @@
 <!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
 <map>
     <title>CF-10342 Map fara symlink</title>
-    <mapref href="testscenario.md"/>
+    <topicref href="testscenario.md"/>
     <topicref href="topics/first-topic.dita"/>
+  	<topicref href="topics/new-topic.dita"/>
 </map>
