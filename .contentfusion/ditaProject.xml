@@ -25,6 +25,11 @@
         <?language bg-BG?>
         <?translation-source {"contextId":"ExiiwYzoHwdsqjd"}?>
     </context>
+    <context id="KtPmZqWnXaLdRvC" name="CF-10342 - RO">
+        <input href="../ro-RO/CF-10342/cf-10342-vulnerability.ditamap"/>
+        <?language ro-RO?>
+        <?translation-source {"contextId":"ExiiwYzoHwdsqjd"}?>
+    </context>
     <publication id="pdf" transtype="pdf-css-html5"/>
     <publication id="webhelp" transtype="webhelp-responsive"/>
     <deliverable id="d-pdf-1791889899561" name="pdf 9506">
@@ -144,6 +149,22 @@
         <output href="webhelp-output"/>
         <publication idref="webhelp">
             <param href="../my-template" name="webhelp.publishing.template"/>
+            <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
+        </publication>
+    </deliverable>
+    <deliverable id="d-pdf_CF10342_-_RO-xT6nHc" name="pdf CF10342 - RO">
+        <context idref="KtPmZqWnXaLdRvC"/>
+        <output href="pdf-output"/>
+        <publication idref="pdf">
+            <param href="templates/gigi_Blank" name="pdf.publishing.template"/>
+            <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
+        </publication>
+    </deliverable>
+    <deliverable id="d-webhelp1_-_RO-dJ9yFe" name="webhelp1 - RO">
+        <context idref="KtPmZqWnXaLdRvC"/>
+        <output href="webhelp-output"/>
+        <publication idref="webhelp">
+            <param href="cf://templates/Oxygen" name="webhelp.publishing.template"/>
             <param name="editlink.enable.edit.in.content.fusion.workspace" value="false"/>
         </publication>
     </deliverable>

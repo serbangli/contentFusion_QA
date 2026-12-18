@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA Concept//EN" "concept.dtd">
+<concept id="concept_y4x_vpp_4lc" xml:lang="ro-RO">
+    <title>problemă</title>
+    <shortdesc></shortdesc>
+    <conbody>
+        <p><i>Problemă</i></p>
+        <p>Când o sarcină este descărcată împreună cu istoricul (/history/), fiecare legătură
+            simbolică (symlink) din depozitul proiectului este înlocuită cu conținutul fișierului
+            către care trimite, aflat pe gazda de stocare a documentelor. Legătura în sine nu este
+            stocată. Oricine poate face commit în depozitul unui proiect, de exemplu un proprietar
+            al proiectului, poate citi fișierele pe care utilizatorul serviciului le poate citi pe
+            acea gazdă:</p>
+        <ol id="ol_gtr_wpp_4lc">
+            <li>Faceți commit pentru o legătură simbolică către o cale absolută în depozitul
+                proiectului, de exemplu leak -> /etc/os-release.</li>
+            <li>Creați o sarcină de revizuire pentru acel proiect.</li>
+            <li>Descărcați sarcina împreună cu istoricul.</li>
+        </ol>
+        <ul id="ul_itr_wpp_4lc">
+            <li><b>Rezultat așteptat:</b> arhiva ZIP conține leak ca legătură simbolică ce păstrează
+                textul legăturii sau îl omite.</li>
+            <li><b>Rezultat efectiv:</b> arhiva ZIP conține leak cu conținutul fișierului
+                /etc/os-release de pe server.</li>
+        </ul>
+        <p>O defecțiune conexă: o legătură simbolică a cărei țintă nu există pe server (de exemplu
+            broken -> /nonexistent) face ca întreaga descărcare să eșueze cu
+            FileNotFoundException.</p>
+        <p>Consultați <xref
+                href="https://jira.sync.ro/secure/attachment/83311/83311_SymlinkHistoryArchiveProbeTest.java"
+                format="html" scope="external">SymlinkHistoryArchiveProbeTest.java<sup><image
+                        href="https://jira.sync.ro/images/icons/link_attachment_7.gif" height="7"
+                        width="7" scope="external" id="image_mtr_wpp_4lc"/></sup></xref></p>
+        <p><i>Cauză</i></p>
+        <p>GitRepository.gitExportBranchRepositoryArchive face checkout al ramurii sarcinii într-o
+            clonă temporară. Checkout-ul din JGit creează legături simbolice reale. Apoi,
+            ArchiveZipUtil parcurge clona cu File.listFiles și citește fiecare intrare cu new
+            FileInputStream, care urmează legătura.</p>
+        <p><i>Domeniu de aplicare</i></p>
+        <p>Eroarea există pe master și nu a fost introdusă de <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref>. A fost descoperită în timpul revizuirii codului pentru <xref
+                href="https://jira.sync.ro/browse/CF-9315" format="html" scope="external"
+                >CF-9315</xref> și reprodusă cu un test unitar pe
+            TaskFilesStorage.getTaskArchiveWithHistory, nu prin interfața utilizatorului. Ceilalți
+            apelanți ai ArchiveZipUtil pot avea aceeași problemă și mai trebuie verificați.</p>
+        <p><i>Remediere</i></p>
+        <ul id="ul_rtr_wpp_4lc">
+            <li>La arhivarea arborelui de lucru, nu urmați niciodată legăturile simbolice: fie
+                stocați fiecare legătură ca intrare de tip legătură simbolică, cu textul legăturii
+                (așa cum face git archive), fie omiteți-o.</li>
+            <li>O legătură a cărei țintă lipsește nu trebuie să întrerupă descărcarea.</li>
+            <li>Adăugați teste de regresie pentru o legătură către o cale absolută din afara clonei
+                și pentru o legătură cu ținta lipsă.</li>
+            <li>Verificați ceilalți apelanți ai ArchiveZipUtil.</li>
+        </ul>
+    </conbody>
+</concept>
